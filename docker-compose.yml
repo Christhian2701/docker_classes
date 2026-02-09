@@ -1,0 +1,46 @@
+version: '3.8'
+
+services:
+  # Container 1: O Banco de Dados
+  db:
+    image: mysql:5.7
+    container_name: lab_banco
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: senha_root_secreta
+      MYSQL_DATABASE: wordpress_db
+      MYSQL_USER: usuario_wp
+      MYSQL_PASSWORD: senha_wp
+    volumes:
+      - dados_banco:/var/lib/mysql
+
+  # Container 2: A Aplicação (Site)
+  wordpress:
+    image: wordpress:latest
+    container_name: lab_site
+    restart: always
+    ports:
+      - "8080:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: usuario_wp
+      WORDPRESS_DB_PASSWORD: senha_wp
+      WORDPRESS_DB_NAME: wordpress_db
+    depends_on:
+      - db
+
+  # Container 3: Gerenciador do Banco (Ferramenta Visual)
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: lab_admin_banco
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+    depends_on:
+      - db
+
+# Definição do volume para que os dados não sumam se desligar
+volumes:
+  dados_banco:
